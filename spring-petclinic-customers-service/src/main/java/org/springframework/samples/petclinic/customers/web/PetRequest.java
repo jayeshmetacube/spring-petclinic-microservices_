@@ -15,7 +15,7 @@
  */
 package org.springframework.samples.petclinic.customers.web;
 
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 
 import java.time.LocalDate;
@@ -25,7 +25,7 @@ import java.time.LocalDate;
  */
 record PetRequest(
                   @PastOrPresent LocalDate birthDate,
-                  @Size(min = 1)
+                  @NotBlank
                   String name,
                   int typeId
 ) {

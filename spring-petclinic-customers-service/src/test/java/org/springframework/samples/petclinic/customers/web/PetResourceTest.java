@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -93,6 +95,27 @@ class PetResourceTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(futureBirthDateJson))
             .andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"typeId\": 6, \"birthDate\": \"2020-01-01\"}",
+        "{\"name\": null, \"typeId\": 6, \"birthDate\": \"2020-01-01\"}",
+        "{\"name\": \"\", \"typeId\": 6, \"birthDate\": \"2020-01-01\"}",
+        "{\"name\": \"   \", \"typeId\": 6, \"birthDate\": \"2020-01-01\"}"
+    })
+    void shouldRejectMissingOrBlankPetName(String body) throws Exception {
+        mvc.perform(post("/owners/2/pets")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+            .andExpect(status().isBadRequest());
+
+        mvc.perform(put("/owners/2/pets/2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+            .andExpect(status().isBadRequest());
+
+        verify(petRepository, never()).save(any(Pet.class));
     }
 
     @Test
